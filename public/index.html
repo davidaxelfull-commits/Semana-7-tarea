@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEXTGEN - Gesti&oacute;n de Eventos</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f4f6f9;
+      color: #1f2937;
+    }
+
+    .contenedor {
+      max-width: 960px;
+      margin: 32px auto;
+      padding: 0 16px;
+    }
+
+    .encabezado {
+      background: #111827;
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 18px 22px;
+      margin-bottom: 20px;
+    }
+
+    .encabezado h1 {
+      margin: 0;
+      font-size: 24px;
+    }
+
+    .acciones {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 10px 14px;
+    }
+
+    .btn-primario {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    .btn-secundario {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #111827;
+    }
+
+    .tabla-contenedor {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 760px;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid #e5e7eb;
+      padding: 12px 14px;
+      text-align: left;
+    }
+
+    th {
+      background: #dbeafe;
+      color: #1e3a8a;
+      font-size: 13px;
+      text-transform: uppercase;
+    }
+
+    .estado {
+      background: #dcfce7;
+      border-radius: 999px;
+      color: #166534;
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+    }
+
+    .mensaje {
+      color: #64748b;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <main class="contenedor">
+    <header class="encabezado">
+      <h1>NEXTGEN - Gesti&oacute;n de Eventos</h1>
+    </header>
+
+    <section class="acciones">
+      <button class="btn-primario" type="button">Nuevo Evento</button>
+      <button class="btn-secundario" type="button" onclick="imprimirPDF()">Imprimir Lista PDF</button>
+    </section>
+
+    <section class="tabla-contenedor">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>T&iacute;tulo</th>
+            <th>Fecha</th>
+            <th>Lugar</th>
+            <th>Capacidad</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-eventos">
+          <tr>
+            <td class="mensaje" colspan="6">Cargando eventos...</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    async function cargarEventos() {
+      const cuerpo = document.getElementById('tabla-eventos');
+
+      try {
+        const respuesta = await fetch('/eventos');
+        const eventos = await respuesta.json();
+
+        cuerpo.innerHTML = '';
+
+        if (!eventos.length) {
+          cuerpo.innerHTML = '<tr><td class="mensaje" colspan="6">No hay eventos registrados.</td></tr>';
+          return;
+        }
+
+        eventos.forEach((evento, index) => {
+          const fila = document.createElement('tr');
+          fila.innerHTML = `
+            <td>${index + 1}</td>
+            <td>${evento.titulo}</td>
+            <td>${formatearFecha(evento.fecha)}</td>
+            <td>${evento.lugar}</td>
+            <td>${evento.capacidad}</td>
+            <td><span class="estado">${evento.estado}</span></td>
+          `;
+          cuerpo.appendChild(fila);
+        });
+      } catch (error) {
+        cuerpo.innerHTML = '<tr><td class="mensaje" colspan="6">No se pudieron cargar los eventos.</td></tr>';
+      }
+    }
+
+    function formatearFecha(fecha) {
+      if (!fecha) {
+        return '';
+      }
+      return new Date(fecha).toLocaleDateString('es-EC');
+    }
+
+    function imprimirPDF() {
+      window.open('/eventos/reporte/pdf', '_blank');
+    }
+
+    cargarEventos();
+  </script>
+</body>
+</html>
